@@ -6,7 +6,7 @@ license.workspace = true
 
 [dependencies]
 sir = { workspace = true }
-sir_reader = { workspace = true }
+sir_text = { workspace = true }
 sir_codegen_fear = { workspace = true }
 fear = { workspace = true }
 log = { workspace = true }

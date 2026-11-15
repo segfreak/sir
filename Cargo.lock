@@ -733,7 +733,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sir_reader"
+name = "sir_text"
 version = "0.0.0"
 dependencies = [
  "log",
@@ -752,7 +752,7 @@ dependencies = [
  "pretty_env_logger",
  "sir",
  "sir_codegen_fear",
- "sir_reader",
+ "sir_text",
  "target-lexicon",
 ]
 

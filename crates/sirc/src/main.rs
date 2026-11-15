@@ -8,7 +8,7 @@ use std::{
 
 use clap::Parser;
 use fear::types::OptLevel;
-use sir_reader::{lexer, parser};
+use sir_text::{lexer, parser};
 use target_lexicon::Triple;
 
 #[derive(Debug, Parser)]

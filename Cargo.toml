@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/sir", "crates/sir_codegen_fear", "crates/sir_interp", "crates/sir_reader", "crates/sirc"]
+members = ["crates/sir", "crates/sir_codegen_fear", "crates/sir_interp", "crates/sir_text", "crates/sirc"]
 
 [workspace.package]
 version = "0.0.0"
@@ -10,7 +10,7 @@ license = "MIT"
 [workspace.dependencies]
 sir = { path = "crates/sir" }
 sir_codegen_fear = { path = "crates/sir_codegen_fear" }
-sir_reader = { path = "crates/sir_reader" }
+sir_text = { path = "crates/sir_text" }
 
 serde = { version = "1.0.229", features = ["derive"] }
 log = "0.4.35"
