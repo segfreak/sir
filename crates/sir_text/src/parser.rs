@@ -181,7 +181,7 @@ impl Parser {
 impl Parser {
     fn parse_function_signature(
         &mut self,
-    ) -> ParseResult<(String, Vec<Type>, HashMap<String, ArgRef>, Type, bool)> {
+    ) -> ParseResult<(String, Vec<Type>, HashMap<String, ArgRef>, Type, bool, Linkage)> {
         self.expect(Token::Function)?;
 
         let name = self.expect_ident()?;
@@ -230,8 +230,11 @@ impl Parser {
                 )));
             }
         };
+
+        // todo: extract linkage from function declaration
+        let linkage = Linkage::default();
         
-        Ok((name, params, args, return_type, is_definition))
+        Ok((name, params, args, return_type, is_definition, linkage))
     }
 
     fn parse_locals(&mut self) -> ParseResult<(Vec<Type>, HashMap<String, LocalRef>)> {
@@ -454,10 +457,10 @@ impl Parser {
         function_names: &HashMap<String, FunctionRef>,
         pending_calls: &mut Vec<(FunctionRef, usize, usize, String)>,
     ) -> ParseResult<Function> {
-        let (name, params, args, return_type, is_definition) = self.parse_function_signature()?;
+        let (name, params, args, return_type, is_definition, linkage) = self.parse_function_signature()?;
 
         if !is_definition {
-            return Ok(Function::new(&name, &params, return_type));
+            return Ok(Function::new(&name, &params, return_type, linkage));
         }
 
         let (locals, local_names) = if self.peek() == Some(&Token::Locals) {
@@ -466,7 +469,7 @@ impl Parser {
             (Vec::new(), HashMap::new())
         };
 
-        let mut function = Function::new(&name, &params, return_type).with_locals(&locals);
+        let mut function = Function::new(&name, &params, return_type,linkage).with_locals(&locals);
 
         let mut ctx = FunctionParseContext {
             args,

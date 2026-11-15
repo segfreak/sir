@@ -417,6 +417,7 @@ pub struct Function {
     pub name: String,
     pub params: Vec<Type>,
     pub return_type: Type,
+    pub linkage: Linkage,
 
     pub locals: Vec<Type>,
     pub blocks: Vec<BasicBlock>,
@@ -502,6 +503,7 @@ impl Default for Function {
             name: String::new(),
             params: Vec::new(),
             return_type: Type::Int32,
+            linkage: Linkage::default(),
             locals: Vec::new(),
             blocks: Vec::new(),
         }
@@ -509,11 +511,12 @@ impl Default for Function {
 }
 
 impl Function {
-    pub fn new(name: &str, params: &[Type], return_type: Type) -> Self {
+    pub fn new(name: &str, params: &[Type], return_type: Type, linkage: Linkage) -> Self {
         Self {
             name: name.into(),
             params: params.to_vec(),
             return_type,
+            linkage,
             locals: Vec::new(),
             blocks: Vec::new(),
         }
@@ -618,6 +621,30 @@ impl std::fmt::Display for Module {
         }
 
         Ok(())
+    }
+}
+
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default, serde::Serialize, serde::Deserialize,
+)]
+pub enum Linkage {
+    Private, 
+    #[default]
+    Public, 
+    PublicWeak,
+}
+
+impl Linkage {
+    pub fn is_public(&self) -> bool {
+        matches!(self, Linkage::Public | Linkage::PublicWeak)
+    }
+
+    pub fn is_weak(&self) -> bool {
+        matches!(self, Linkage::PublicWeak)
+    }
+
+    pub fn is_private(&self) -> bool {
+        matches!(self, Linkage::Public)
     }
 }
 
@@ -787,7 +814,7 @@ mod tests {
         let mut module = Module::new("m1");
 
         module.add_function(
-            Function::new("fn", &[], Type::Void)
+            Function::new("fn", &[], Type::Void, Linkage::default())
                 .with_locals(&[Type::Int32; 4])
                 .add_block(BasicBlock::new(0).with_instructions(&instructions)),
         );
