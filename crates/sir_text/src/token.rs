@@ -24,6 +24,7 @@ pub enum Token {
     LBracket,
     RBracket,
     Colon,
+    Semicolon,
     Comma,
 
     Locals,

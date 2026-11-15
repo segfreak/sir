@@ -181,7 +181,7 @@ impl Parser {
 impl Parser {
     fn parse_function_signature(
         &mut self,
-    ) -> ParseResult<(String, Vec<Type>, HashMap<String, ArgRef>, Type)> {
+    ) -> ParseResult<(String, Vec<Type>, HashMap<String, ArgRef>, Type, bool)> {
         self.expect(Token::Function)?;
 
         let name = self.expect_ident()?;
@@ -220,9 +220,18 @@ impl Parser {
 
         let return_type = self.parse_type()?;
 
-        self.expect(Token::LBrace)?;
+        let is_definition = match self.advance() {
+            Some(Token::LBrace) => true,
+            Some(Token::Semicolon) => false,
 
-        Ok((name, params, args, return_type))
+            token => {
+                return Err(ParseError::new(format!(
+                    "expected '{{' or ';', got {token:?}"
+                )));
+            }
+        };
+        
+        Ok((name, params, args, return_type, is_definition))
     }
 
     fn parse_locals(&mut self) -> ParseResult<(Vec<Type>, HashMap<String, LocalRef>)> {
@@ -445,7 +454,11 @@ impl Parser {
         function_names: &HashMap<String, FunctionRef>,
         pending_calls: &mut Vec<(FunctionRef, usize, usize, String)>,
     ) -> ParseResult<Function> {
-        let (name, params, args, return_type) = self.parse_function_signature()?;
+        let (name, params, args, return_type, is_definition) = self.parse_function_signature()?;
+
+        if !is_definition {
+            return Ok(Function::new(&name, &params, return_type));
+        }
 
         let (locals, local_names) = if self.peek() == Some(&Token::Locals) {
             self.parse_locals()?
@@ -743,6 +756,22 @@ mod tests {
                 Instruction::Call(0),
                 Instruction::Ret,
             ],
+        );
+    }
+
+    #[test]
+    fn parses_declaration() {
+        let module = parse(
+            r#"
+            function putint(v: i32): i32;
+            "#,
+        )
+        .unwrap();
+
+        let function = module.get_function(0).unwrap();
+
+        assert!(
+            !function.is_definition()
         );
     }
 

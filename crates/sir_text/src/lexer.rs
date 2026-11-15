@@ -402,6 +402,10 @@ impl<'a> Lexer<'a> {
                     self.advance();
                     Token::Colon
                 }
+                ';' => {
+                    self.advance();
+                    Token::Semicolon
+                }
                 ',' => {
                     self.advance();
                     Token::Comma

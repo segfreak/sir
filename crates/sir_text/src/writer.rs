@@ -38,7 +38,14 @@ impl Writer {
             write!(output, "arg{index}: {}", Self::write_type(ty)).unwrap();
         }
 
-        writeln!(output, "): {} {{", Self::write_type(&function.return_type)).unwrap();
+        write!(output, "): {}", Self::write_type(&function.return_type)).unwrap();
+
+        if !function.is_definition() {
+            writeln!(output, ";").unwrap();
+            return;
+        }
+
+        writeln!(output, "{{").unwrap();
 
         if !function.locals.is_empty() {
             output.push_str("    locals [");
