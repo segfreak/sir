@@ -631,16 +631,16 @@ pub enum Linkage {
     Private, 
     #[default]
     Public, 
-    PublicWeak,
+    Weak,
 }
 
 impl Linkage {
     pub fn is_public(&self) -> bool {
-        matches!(self, Linkage::Public | Linkage::PublicWeak)
+        matches!(self, Linkage::Public | Linkage::Weak)
     }
 
     pub fn is_weak(&self) -> bool {
-        matches!(self, Linkage::PublicWeak)
+        matches!(self, Linkage::Weak)
     }
 
     pub fn is_private(&self) -> bool {

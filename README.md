@@ -190,7 +190,29 @@ A module consists of one or more function definitions.
 
 ### 7.1. Function declaration
 
-General syntax:
+StackIR supports both function declarations and function definitions.
+
+A function declaration specifies the function name, parameter types, and return type without providing a function body. It is terminated by a semicolon (`;`).
+
+Function declarations are useful for external functions, runtime functions, and functions whose definitions are provided by another module.
+
+**Syntax:**
+
+```sir
+function <name>(<parameters>): <return_type>;
+```
+
+**Example:**
+
+```sir
+function putchar(c: i32): i32;
+
+function external_add(lhs: i32, rhs: i32): i32;
+```
+
+A function definition provides the implementation of a function and contains a body enclosed in braces (`{}`).
+
+**Syntax:**
 
 ```sir
 function <name>(<parameters>): <return_type> {
@@ -198,13 +220,32 @@ function <name>(<parameters>): <return_type> {
 }
 ```
 
-A function consists of:
+**Example:**
+
+```sir
+function add(lhs: i32, rhs: i32): i32 {
+entry:
+    ldarg #lhs
+    ldarg #rhs
+    iadd
+    ret
+}
+```
+
+Function declarations and definitions share the same signature syntax.
+
+A function declaration consists of:
 
 1. Function name.
 2. Parameter list.
 3. Return type.
-4. Optional local variable declaration.
-5. One or more basic blocks.
+
+A function definition additionally consists of:
+
+1. Optional local variable declaration.
+2. One or more basic blocks.
+
+Function declarations do not contain local variables or basic blocks.
 
 ### 7.2. Function parameters
 

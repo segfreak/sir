@@ -2,10 +2,19 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use fear::ssa::{Function as FearFunction, FunctionDef, Module as FearModule};
 use fear::types::{
-    CallingConvention, CastKind, FloatCmp, FunctionSignature, IntCmp, Linkage, Type as FearType,
+    CallingConvention, CastKind, FloatCmp, FunctionSignature, IntCmp, Linkage as FearLinkage, Type as FearType,
 };
 
 use sir::*;
+
+fn map_linkage(linkage: sir::Linkage) -> FearLinkage
+{
+    match linkage {
+        Linkage::Private => FearLinkage::Internal,
+        Linkage::Public => FearLinkage::External,
+        Linkage::Weak => FearLinkage::Weak,
+    }
+}
 
 pub fn lower_module(module: &Module) -> FearModule {
     let mut fear_module = FearModule::new(module.name.clone());
@@ -20,13 +29,13 @@ pub fn lower_module(module: &Module) -> FearModule {
         let fear_id = fear_module.add_function(FearFunction::declaration(
             &function.name,
             signature,
-            Linkage::External,
+            map_linkage(function.linkage),
             CallingConvention::C,
         ));
         function_map.insert(*sir_id, fear_id);
     }
 
-    for (sir_id, function) in &module.functions {
+    for (sir_id, function) in module.functions.iter().filter(|(_, f)| f.is_definition()) {
         let fear_id = *function_map
             .get(sir_id)
             .expect("function declaration should have been created");
@@ -711,13 +720,14 @@ fn next_block_label(function: &Function, label: LabelRef) -> Option<LabelRef> {
 
 #[cfg(test)]
 mod tests {
+    use sir::Linkage;
     use super::*;
 
     #[test]
     fn lowers_add_function() {
         let mut module = Module::new("algorithm");
         module.add_function(
-            Function::new("add", &[Type::Int32, Type::Int32], Type::Int32).add_block(
+            Function::new("add", &[Type::Int32, Type::Int32], Type::Int32, Linkage::default()).add_block(
                 BasicBlock::new(0).with_instructions(&[
                     Instruction::LoadArg(0),
                     Instruction::LoadArg(1),
@@ -743,7 +753,7 @@ mod tests {
     fn splits_conditional_fallthrough_inside_source_block() {
         let mut module = Module::new("cfg");
         module.add_function(
-            Function::new("branch", &[Type::Int32], Type::Int32)
+            Function::new("branch", &[Type::Int32], Type::Int32, Linkage::default())
                 .add_block(BasicBlock::new(0).with_instructions(&[
                     Instruction::LoadArg(0),
                     Instruction::LoadConstant(Constant::Int(0), Type::Int32),
@@ -775,7 +785,7 @@ mod tests {
     fn lowers_cfg_backedge_without_recursive_dfs() {
         let mut module = Module::new("cfg");
         module.add_function(
-            Function::new("loop", &[Type::Int32], Type::Int32)
+            Function::new("loop", &[Type::Int32], Type::Int32, Linkage::default())
                 .add_block(BasicBlock::new(0).with_instructions(&[
                     Instruction::LoadArg(0),
                     Instruction::LoadConstant(Constant::Int(0), Type::Int32),

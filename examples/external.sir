@@ -1,0 +1,13 @@
+
+// defined in libc
+function putchar(c: i32): i32;
+
+function main(): i32 {
+entry:
+    ldc i32 0x41
+    call putchar
+    pop
+    ldc i32 0x0
+    ret
+}
+

@@ -783,12 +783,12 @@ fn cast_float_to_integer(value: f64, target: Type) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::{VM, Value};
-    use sir::{BasicBlock, Function, Instruction, Module, Type};
+    use sir::{BasicBlock, Function, Instruction, Linkage, Module, Type};
 
     #[test]
     fn interpreter_is_available_through_sema_module() {
         let mut module = Module::new("test");
-        let function = Function::new("identity", &[Type::Int32], Type::Int32).add_block(
+        let function = Function::new("identity", &[Type::Int32], Type::Int32, Linkage::default()).add_block(
             BasicBlock::new(0).with_instructions(&[Instruction::LoadLocal(0), Instruction::Ret]),
         );
         let function_ref = module.add_function(function);
@@ -803,7 +803,7 @@ mod tests {
     #[test]
     fn interpreter_can_execute_simple_function() {
         let mut module = Module::new("test");
-        let function = Function::new("identity", &[Type::Int32], Type::Int32).add_block(
+        let function = Function::new("identity", &[Type::Int32], Type::Int32, Linkage::default()).add_block(
             BasicBlock::new(0).with_instructions(&[Instruction::LoadLocal(0), Instruction::Ret]),
         );
         let function_ref = module.add_function(function);
@@ -822,7 +822,7 @@ mod tests {
         let mut module = Module::new("g");
 
         module.add_function(
-            Function::new("add", &[Type::Int32, Type::Int32], Type::Int32).add_block(
+            Function::new("add", &[Type::Int32, Type::Int32], Type::Int32, Linkage::default()).add_block(
                 BasicBlock::new(0).with_instructions(&[
                     Instruction::LoadArg(0),
                     Instruction::LoadArg(1),
@@ -837,7 +837,7 @@ mod tests {
 
             module.set_function(
                 f,
-                Function::new("fib", &[Type::Int32], Type::Int32)
+                Function::new("fib", &[Type::Int32], Type::Int32, Linkage::default())
                     .add_block(BasicBlock::new(0).with_instructions(&[
                         Instruction::LoadArg(0),
                         Instruction::LoadConstant(Constant::Int(1), Type::Int32),
@@ -865,7 +865,7 @@ mod tests {
         }
 
         module.add_function(
-            Function::new("fibi", &[Type::Int32], Type::Int32)
+            Function::new("fibi", &[Type::Int32], Type::Int32, Linkage::default())
                 .with_locals(&[Type::Int32, Type::Int32, Type::Int32, Type::Int32])
                 .add_block(BasicBlock::new(0).with_instructions(&[
                     Instruction::LoadArg(0),
@@ -915,7 +915,7 @@ mod tests {
         {
             use Instruction::*;
             module.add_function(
-                Function::new("min", &[Type::Int32, Type::Int32], Type::Int32)
+                Function::new("min", &[Type::Int32, Type::Int32], Type::Int32, Linkage::default())
                     .add_block(BasicBlock::new(0).with_instructions(&[
                         LoadArg(0),
                         LoadArg(1),
@@ -931,7 +931,7 @@ mod tests {
         {
             use Instruction::*;
             module.add_function(
-                Function::new("max", &[Type::Int32, Type::Int32], Type::Int32)
+                Function::new("max", &[Type::Int32, Type::Int32], Type::Int32, Linkage::default())
                     .add_block(BasicBlock::new(0).with_instructions(&[
                         LoadArg(0),
                         LoadArg(1),
@@ -947,7 +947,7 @@ mod tests {
         {
             use Instruction::*;
             module.add_function(
-                Function::new("iseven", &[Type::Int32], Type::Bool).add_block(
+                Function::new("iseven", &[Type::Int32], Type::Bool, Linkage::default()).add_block(
                     BasicBlock::new(0).with_instructions(&[
                         LoadArg(0),
                         LoadConstant(Constant::Int(2), Type::Int32),
