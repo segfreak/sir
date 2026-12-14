@@ -1,0 +1,19 @@
+[package]
+name = "siri"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sir = { workspace = true }
+sir_text = { workspace = true }
+sir_codegen_fear = { workspace = true }
+log = { workspace = true }
+pretty_env_logger = { workspace = true }
+clap = { version = "4.6.8", features = ["derive"] }
+target-lexicon = "0.13.5"
+libloading = "0.8"
+anyhow = { workspace = true }
+fear = { workspace = true }
+fear_binary = { workspace = true }
+fear_compiler_api = { workspace = true }

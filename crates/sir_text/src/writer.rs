@@ -94,6 +94,7 @@ impl Writer {
             Type::Int64 => "i64",
             Type::Float32 => "f32",
             Type::Float64 => "f64",
+            Type::Pointer => "ptr",
         }
     }
 
@@ -156,6 +157,14 @@ impl Writer {
 
             Instruction::StoreLocal(index) => {
                 write!(output, "stloc %{index}").unwrap();
+            }
+
+            Instruction::LoadMemory(ty) => {
+                write!(output, "ldmem {}", Self::write_type(ty)).unwrap();
+            }
+
+            Instruction::StoreMemory(ty) => {
+                write!(output, "stmem {}", Self::write_type(ty)).unwrap();
             }
 
             Instruction::LoadConstant(constant, ty) => {

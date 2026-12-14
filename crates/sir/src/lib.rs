@@ -53,7 +53,6 @@ impl std::fmt::Display for Constant {
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
 )]
-
 pub enum Type {
     Void,
     Bool,
@@ -63,6 +62,7 @@ pub enum Type {
     Int64,
     Float32,
     Float64,
+    Pointer,
 }
 
 impl ToStaticStr for Type {
@@ -76,6 +76,7 @@ impl ToStaticStr for Type {
             Type::Int64 => "i64",
             Type::Float32 => "f32",
             Type::Float64 => "f64",
+            Type::Pointer => "ptr",
         }
     }
 }
@@ -103,7 +104,13 @@ impl Type {
         matches!(self, Self::Void)
     }
 
+    pub const fn is_pointer(self) -> bool {
+        matches!(self, Self::Pointer)
+    }
+
     pub const fn bits(self) -> usize {
+        // todo pointer size should be target dependent, but for now we can use the host pointer size
+        use std::mem::size_of;
         match self {
             Self::Void => 0,
             Self::Bool => 1,
@@ -113,6 +120,7 @@ impl Type {
             Self::Int64 => 64,
             Self::Float32 => 32,
             Self::Float64 => 64,
+            Self::Pointer => size_of::<*const ()>() * 8,
         }
     }
 
@@ -276,6 +284,12 @@ pub enum Instruction {
     // Читает значение вершины в слот
     StoreLocal(LocalRef),
 
+    // [ptr] => [value], загружает значение из памяти по адресу ptr
+    LoadMemory(Type),
+
+    // [ptr, value] => [], записывает значение в память по адресу ptr
+    StoreMemory(Type),
+
     Assert,
     Goto(LabelRef),
     GotoIfTrue(LabelRef),
@@ -323,6 +337,8 @@ impl std::fmt::Display for Instruction {
             Instruction::LoadArg(local) => write!(f, "ldarg  {local}"),
             Instruction::LoadLocal(local) => write!(f, "ldloc %{local}"),
             Instruction::StoreLocal(local) => write!(f, "stloc %{local}"),
+            Instruction::LoadMemory(ty) =>  write!(f, "ldmem {}", ty),
+            Instruction::StoreMemory(ty) => write!(f, "stmem {}", ty),
             Instruction::Assert => write!(f, "assert"),
             Instruction::Goto(label) => write!(f, "br      .L{label}"),
             Instruction::GotoIfTrue(label) => write!(f, "brtrue  .L{label}"),

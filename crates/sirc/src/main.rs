@@ -1,13 +1,8 @@
-
-use std::{
-    fs::File,
-    io::BufWriter,
-    path::PathBuf,
-    str::FromStr,
-};
+use std::{fs::File, io::BufWriter, path::PathBuf, str::FromStr};
 
 use clap::Parser;
-use fear::types::OptLevel;
+use fear::prelude::OptLevel;
+use fear_compiler_api::aot;
 use sir_text::{lexer, parser};
 use target_lexicon::Triple;
 
@@ -17,11 +12,7 @@ struct Cli {
     #[arg(help = "Input module")]
     input: PathBuf,
 
-    #[arg(
-        short = 'o',
-        long = "output",
-        help = "Output object file"
-    )]
+    #[arg(short = 'o', long = "output", help = "Output object file")]
     output_path: Option<PathBuf>,
 
     #[arg(long = "opt", value_enum)]
@@ -45,11 +36,13 @@ struct Cli {
 }
 
 fn main() -> anyhow::Result<()> {
+    let _ = pretty_env_logger::try_init();
+
     let cli = Cli::parse();
 
     let ext = match cli.emit_fear {
         true => "bin",
-        false => "o"
+        false => "o",
     };
 
     let output = cli
@@ -66,10 +59,12 @@ fn main() -> anyhow::Result<()> {
 
     let source = std::fs::read_to_string(&cli.input)?;
 
-    let tokens = lexer::Lexer::new(&source).tokenize()
+    let tokens = lexer::Lexer::new(&source)
+        .tokenize()
         .map_err(|e| anyhow::anyhow!("lexing failed: {e}"))?;
 
-    let module_name = cli.input
+    let module_name = cli
+        .input
         .file_stem()
         .and_then(|s| s.to_str())
         .unwrap_or("module");
@@ -79,27 +74,28 @@ fn main() -> anyhow::Result<()> {
         .map_err(|e| anyhow::anyhow!("parsing failed: {e}"))?;
 
     let mut fear_module = sir_codegen_fear::lower_module(&module);
-    fear_module.optimize(opt_level, true);
+    fear_module.optimize(opt_level, &target_triple);
 
     let file = File::create(&output)?;
     let writer = BufWriter::new(file);
 
     if cli.emit_fear {
-        fear::binary::write(&fear_module, writer).expect("failed to write binary module");
+        fear_binary::write(&fear_module, writer).expect("failed to write binary module");
         return Ok(());
     }
 
-    fear::compiler::compile_module(
+    aot::compile_module(
         &fear_module,
-        &fear::compiler::CompilerConfig::setup(
-            fear::compiler::OutputType::Object,
+        &aot::CompilerConfig::setup(
+            aot::OutputType::Object,
             target_triple,
             opt_level,
             cli.pic,
             None,
         ),
         writer,
-    ).expect("failed to compile module");
+    )
+    .expect("failed to compile module");
 
     Ok(())
 }

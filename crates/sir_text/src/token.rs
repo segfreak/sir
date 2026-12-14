@@ -9,6 +9,7 @@ pub enum Token {
     I64,
     F32,
     F64,
+    Ptr,
 
     IntLiteral(i64),
     FloatLiteral(String),
@@ -33,6 +34,8 @@ pub enum Token {
     Ldc,
     Ldloc,
     Stloc,
+    Ldmem,
+    Stmem,
 
     Iadd,
     Isub,

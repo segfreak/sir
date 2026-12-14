@@ -1,18 +1,16 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
-use fear::ssa::{Function as FearFunction, FunctionDef, Module as FearModule};
-use fear::types::{
-    CallingConvention, CastKind, FloatCmp, FunctionSignature, IntCmp, Linkage as FearLinkage, Type as FearType,
+use fear::prelude::{
+    BlockId, CallingConvention, CastKind, FloatCmp, FuncId, Function as FearFunction, FunctionDef, FunctionSignature, IntCmp, Linkage as FearLinkage, Module as FearModule, Type as FearType, ValueId
 };
 
 use sir::*;
 
-fn map_linkage(linkage: sir::Linkage) -> FearLinkage
-{
+fn map_linkage(linkage: sir::Linkage) -> FearLinkage {
     match linkage {
-        Linkage::Private => FearLinkage::Internal,
-        Linkage::Public => FearLinkage::External,
-        Linkage::Weak => FearLinkage::Weak,
+        sir::Linkage::Private => FearLinkage::Internal,
+        sir::Linkage::Public => FearLinkage::External,
+        sir::Linkage::Weak => FearLinkage::Weak,
     }
 }
 
@@ -63,7 +61,7 @@ impl BlockPoint {
 fn lower_function_def(
     module: &Module,
     function: &Function,
-    function_map: &HashMap<FunctionRef, fear::ssa::FuncId>,
+    function_map: &HashMap<FunctionRef, FuncId>,
 ) -> FunctionDef {
     let mut def = FunctionDef::new();
     let entry_id = def.get_entry();
@@ -80,7 +78,7 @@ fn lower_function_def(
         def.add_param(map_type(*ty));
     }
 
-    let mut slot_ptrs: HashMap<LocalRef, fear::ssa::ValueId> = HashMap::new();
+    let mut slot_ptrs: HashMap<LocalRef, ValueId> = HashMap::new();
     for local in 0..(function.params.len() + function.locals.len()) as LocalRef {
         let ty = local_type(function, local);
         let ptr = def.make_alloca(entry_id, map_type(ty));
@@ -139,12 +137,12 @@ fn lower_block(
     module: &Module,
     function: &Function,
     def: &mut FunctionDef,
-    block_map: &mut HashMap<BlockPoint, fear::ssa::BlockId>,
-    slot_ptrs: &HashMap<LocalRef, fear::ssa::ValueId>,
-    function_map: &HashMap<FunctionRef, fear::ssa::FuncId>,
+    block_map: &mut HashMap<BlockPoint, BlockId>,
+    slot_ptrs: &HashMap<LocalRef, ValueId>,
+    function_map: &HashMap<FunctionRef, FuncId>,
     point: BlockPoint,
-    mut stack: Vec<fear::ssa::ValueId>,
-    entry_stack: &mut HashMap<BlockPoint, Vec<fear::ssa::ValueId>>,
+    mut stack: Vec<ValueId>,
+    entry_stack: &mut HashMap<BlockPoint, Vec<ValueId>>,
     pending: &mut VecDeque<BlockPoint>,
 ) {
     let block_id = *block_map
@@ -192,6 +190,20 @@ fn lower_block(
             Instruction::StoreLocal(local) => {
                 let value = stack.pop().expect("stack underflow while storing local");
                 let ptr = slot_ptrs[&local];
+                def.make_store(block_id, false, ptr, value);
+            }
+            Instruction::LoadMemory(ty) => {
+                let ptr = stack.pop().expect("stack underflow while loading memory");
+                stack.push(def.make_load(block_id, false, map_type(ty), ptr));
+            }
+            Instruction::StoreMemory(ty) => {
+                let ty = map_type(ty);
+                let value = stack.pop().expect("stack underflow while storing memory");
+                let value_ty = def.get_value(value).map(|v|v.get_type()).unwrap_or(FearType::Void);
+                let ptr = stack.pop().expect("stack underflow while storing memory");
+                if ty != value_ty {
+                    log::error!("type mismatch while storing memory: expected {:?}, got {:?}", ty, value_ty);
+                }
                 def.make_store(block_id, false, ptr, value);
             }
             Instruction::Assert => {
@@ -464,11 +476,11 @@ fn next_instruction_point(
 
 fn prepare_point(
     def: &mut FunctionDef,
-    block_map: &mut HashMap<BlockPoint, fear::ssa::BlockId>,
+    block_map: &mut HashMap<BlockPoint, BlockId>,
     point: BlockPoint,
-    incoming: &[fear::ssa::ValueId],
-    entry_stack: &mut HashMap<BlockPoint, Vec<fear::ssa::ValueId>>,
-) -> fear::ssa::BlockId {
+    incoming: &[ValueId],
+    entry_stack: &mut HashMap<BlockPoint, Vec<ValueId>>,
+) -> BlockId {
     if let Some(block_id) = block_map.get(&point).copied() {
         let params = entry_stack
             .get(&point)
@@ -508,10 +520,10 @@ fn prepare_point(
 
 fn lower_constant(
     def: &mut FunctionDef,
-    block_id: fear::ssa::BlockId,
+    block_id: BlockId,
     ty: Type,
     value: Constant,
-) -> fear::ssa::ValueId {
+) -> ValueId {
     match value {
         Constant::Int(value) => def.make_int_const(block_id, map_type(ty), value),
         Constant::Float(value) => def.make_float_const(block_id, map_type(ty), value),
@@ -520,8 +532,8 @@ fn lower_constant(
 
 fn lower_binary_int(
     def: &mut FunctionDef,
-    block_id: fear::ssa::BlockId,
-    stack: &mut Vec<fear::ssa::ValueId>,
+    block_id: BlockId,
+    stack: &mut Vec<ValueId>,
     instruction: Instruction,
 ) {
     let rhs = stack
@@ -552,8 +564,8 @@ fn lower_binary_int(
 
 fn lower_unary_int(
     def: &mut FunctionDef,
-    block_id: fear::ssa::BlockId,
-    stack: &mut Vec<fear::ssa::ValueId>,
+    block_id: BlockId,
+    stack: &mut Vec<ValueId>,
     instruction: Instruction,
 ) {
     let value = stack
@@ -577,8 +589,8 @@ fn lower_unary_int(
 
 fn lower_binary_float(
     def: &mut FunctionDef,
-    block_id: fear::ssa::BlockId,
-    stack: &mut Vec<fear::ssa::ValueId>,
+    block_id: BlockId,
+    stack: &mut Vec<ValueId>,
     instruction: Instruction,
 ) {
     let rhs = stack
@@ -601,8 +613,8 @@ fn lower_binary_float(
 
 fn lower_unary_float(
     def: &mut FunctionDef,
-    block_id: fear::ssa::BlockId,
-    stack: &mut Vec<fear::ssa::ValueId>,
+    block_id: BlockId,
+    stack: &mut Vec<ValueId>,
     instruction: Instruction,
 ) {
     let value = stack
@@ -633,6 +645,7 @@ fn map_type(ty: Type) -> FearType {
         Type::Int64 => FearType::Int64,
         Type::Float32 => FearType::Float32,
         Type::Float64 => FearType::Float64,
+        Type::Pointer => FearType::Pointer,
     }
 }
 
@@ -691,7 +704,7 @@ fn map_cast_kind(source: FearType, target: FearType) -> CastKind {
     }
 }
 
-fn entry_arg_value(def: &FunctionDef, argno: usize, function: &Function) -> fear::ssa::ValueId {
+fn entry_arg_value(def: &FunctionDef, argno: usize, function: &Function) -> ValueId {
     assert!(
         argno < function.params.len(),
         "argument index {argno} out of range in function {}",
@@ -720,21 +733,25 @@ fn next_block_label(function: &Function, label: LabelRef) -> Option<LabelRef> {
 
 #[cfg(test)]
 mod tests {
-    use sir::Linkage;
     use super::*;
+    use sir::Linkage;
 
     #[test]
     fn lowers_add_function() {
         let mut module = Module::new("algorithm");
         module.add_function(
-            Function::new("add", &[Type::Int32, Type::Int32], Type::Int32, Linkage::default()).add_block(
-                BasicBlock::new(0).with_instructions(&[
-                    Instruction::LoadArg(0),
-                    Instruction::LoadArg(1),
-                    Instruction::IAdd,
-                    Instruction::Ret,
-                ]),
-            ),
+            Function::new(
+                "add",
+                &[Type::Int32, Type::Int32],
+                Type::Int32,
+                Linkage::default(),
+            )
+            .add_block(BasicBlock::new(0).with_instructions(&[
+                Instruction::LoadArg(0),
+                Instruction::LoadArg(1),
+                Instruction::IAdd,
+                Instruction::Ret,
+            ])),
         );
 
         let fear_module = lower_module(&module);

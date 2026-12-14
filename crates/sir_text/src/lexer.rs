@@ -118,6 +118,8 @@ impl<'a> Lexer<'a> {
             "ldc" => Token::Ldc,
             "ldloc" => Token::Ldloc,
             "stloc" => Token::Stloc,
+            "ldmem" => Token::Ldmem,
+            "stmem" => Token::Stmem,
 
             "iadd" => Token::Iadd,
             "isub" => Token::Isub,
@@ -195,6 +197,7 @@ impl<'a> Lexer<'a> {
             "i64" => Token::I64,
             "f32" => Token::F32,
             "f64" => Token::F64,
+            "ptr" => Token::Ptr,
 
             "locals" => Token::Locals,
 

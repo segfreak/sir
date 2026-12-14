@@ -1,0 +1,16 @@
+// defined in libc
+function strlen(str: ptr): i64;
+
+// defined in sirlib.c
+function putq(qword: i64): void;
+
+function main(argc: i32, argv: ptr): void {
+    locals [excname: ptr]
+b0: ldarg #argv
+    ldmem ptr
+    stloc %excname
+    ldloc %excname
+    call  strlen
+    call  putq
+    ret
+}

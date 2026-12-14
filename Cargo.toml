@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/sir", "crates/sir_codegen_fear", "crates/sir_interp", "crates/sir_text", "crates/sirc"]
+members = ["crates/sir", "crates/sir_codegen_fear", "crates/sir_text", "crates/sirc", "crates/siri"]
 
 [workspace.package]
 version = "0.0.0"
@@ -19,4 +19,8 @@ anyhow = "1.0.104"
 thiserror = "2.0.21"
 target-lexicon = "0.13.5"
 
-fear = { git = "https://github.com/segfreak/fear.git", branch = "dev", features = ["serde"] }
+fear = { git = "https://github.com/segfreak/fear.git", branch = "ng" }
+fear_binary = { git = "https://github.com/segfreak/fear.git", branch = "ng" }
+fear_link = { git = "https://github.com/segfreak/fear.git", branch = "ng" }
+fear_exprtree = { git = "https://github.com/segfreak/fear.git", branch = "ng" }
+fear_compiler_api = { git = "https://github.com/segfreak/fear.git", branch = "ng" }

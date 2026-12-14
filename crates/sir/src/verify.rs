@@ -294,6 +294,39 @@ impl<'a> FunctionVerifier<'a> {
                 Ok(ControlFlow::Continue)
             }
 
+            Instruction::LoadMemory(ty) => {
+                let ptr_ty = self.pop(stack, label, index)?;
+
+                if !ptr_ty.is_pointer() {
+                    return Err(self.error(
+                        label,
+                        index,
+                        format!("load memory requires pointer type, got {:?}", ptr_ty),
+                    ));
+                }
+
+                stack.push(ty);
+
+                Ok(ControlFlow::Continue)
+            }
+
+            Instruction::StoreMemory(ty) => {
+                let value_ty = self.pop(stack, label, index)?;
+                let ptr_ty = self.pop(stack, label, index)?;
+
+                if !ptr_ty.is_pointer() {
+                    return Err(self.error(
+                        label,
+                        index,
+                        format!("store memory requires pointer type, got {:?}", ptr_ty),
+                    ));
+                }
+
+                self.expect_type(value_ty, ty, label, index)?;
+
+                Ok(ControlFlow::Continue)
+            }
+
             Instruction::Assert => {
                 let ty = self.pop(stack, label, index)?;
 

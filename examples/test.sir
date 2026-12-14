@@ -1,0 +1,14 @@
+function test(x: i32): i32 {
+entry:
+    ldarg #x
+    brtrue nonzero
+    br zero
+
+nonzero:
+    ldc i32 1
+    ret
+
+zero:
+    ldc i32 0
+    ret
+}

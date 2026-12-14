@@ -4,12 +4,9 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-[features]
-default = ["cranelift"]
-cranelift = ["fear/cranelift"]
-
 [dependencies]
 sir = { workspace = true }
 log = { workspace = true }
-fear = { workspace = true }
 target-lexicon = { workspace = true }
+
+fear = { workspace = true }

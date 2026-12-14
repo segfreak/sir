@@ -82,6 +82,7 @@ impl Parser {
             Some(Token::I64) => Ok(Type::Int64),
             Some(Token::F32) => Ok(Type::Float32),
             Some(Token::F64) => Ok(Type::Float64),
+            Some(Token::Ptr) => Ok(Type::Pointer),
 
             Some(Token::Ident(name)) if name == "void" => Ok(Type::Void),
 
@@ -339,6 +340,16 @@ impl Parser {
                 let constant = self.parse_constant()?;
 
                 Instruction::LoadConstant(constant, ty)
+            }
+
+            Token::Ldmem => {
+                let ty = self.parse_type()?;
+                Instruction::LoadMemory(ty)
+            }
+
+            Token::Stmem => {
+                let ty = self.parse_type()?;
+                Instruction::StoreMemory(ty)
             }
 
             Token::Call => {
