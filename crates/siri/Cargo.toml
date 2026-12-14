@@ -16,4 +16,4 @@ libloading = "0.8"
 anyhow = { workspace = true }
 fear = { workspace = true }
 fear_binary = { workspace = true }
-fear_compiler_api = { workspace = true }
+fear_compiler_api = { workspace = true, features = ["jit"] }

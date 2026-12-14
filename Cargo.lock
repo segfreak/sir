@@ -101,12 +101,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
 
 [[package]]
-name = "bitflags"
-version = "2.13.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
-
-[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -437,7 +431,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 [[package]]
 name = "fear"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#cdbe369316e55d0d88f9330b483c8b7802f7c792"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
 dependencies = [
  "fear_types",
  "log",
@@ -449,7 +443,7 @@ dependencies = [
 [[package]]
 name = "fear_binary"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#cdbe369316e55d0d88f9330b483c8b7802f7c792"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
 dependencies = [
  "bincode",
  "serde",
@@ -459,7 +453,7 @@ dependencies = [
 [[package]]
 name = "fear_codegen_cranelift"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#cdbe369316e55d0d88f9330b483c8b7802f7c792"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
 dependencies = [
  "bimap",
  "cranelift",
@@ -474,29 +468,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "fear_codegen_llvm"
-version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#cdbe369316e55d0d88f9330b483c8b7802f7c792"
-dependencies = [
- "fear",
- "inkwell",
- "log",
- "target-lexicon",
-]
-
-[[package]]
 name = "fear_compiler_api"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#cdbe369316e55d0d88f9330b483c8b7802f7c792"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
 dependencies = [
  "clap",
- "cranelift",
- "cranelift-jit",
- "cranelift-module",
  "enum-display",
  "fear",
  "fear_codegen_cranelift",
- "fear_codegen_llvm",
  "fear_link",
  "goblin",
  "libloading",
@@ -510,7 +489,7 @@ dependencies = [
 [[package]]
 name = "fear_link"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#cdbe369316e55d0d88f9330b483c8b7802f7c792"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
 dependencies = [
  "fear",
  "log",
@@ -520,7 +499,7 @@ dependencies = [
 [[package]]
 name = "fear_types"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#cdbe369316e55d0d88f9330b483c8b7802f7c792"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
 dependencies = [
  "clap",
  "enum-display",
@@ -624,30 +603,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "inkwell"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8fa0d01d313de5e4f9eea445cf5f6f3e20206491aca9cf0b1e0eb5108f07cd8"
-dependencies = [
- "bitflags 2.13.2",
- "inkwell_internals",
- "libc",
- "llvm-sys",
- "thiserror",
-]
-
-[[package]]
-name = "inkwell_internals"
-version = "0.16.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6cd70b3f0fa226688d0daeb53f4049272c65354d1f29b169ffdfa522146ded74"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.10",
-]
-
-[[package]]
 name = "is-terminal"
 version = "0.4.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -675,12 +630,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "lazy_static"
-version = "1.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
-
-[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -701,20 +650,6 @@ name = "libm"
 version = "0.2.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
-
-[[package]]
-name = "llvm-sys"
-version = "231.0.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "334503245091f9d3c476ff9728561e5d50f08e1086432a73b79cb1cc2c5cf5fc"
-dependencies = [
- "anyhow",
- "cc",
- "lazy_static",
- "libc",
- "regex-lite",
- "semver",
-]
 
 [[package]]
 name = "log"
@@ -879,12 +814,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "regex-lite"
-version = "0.1.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cab834c73d247e67f4fae452806d17d3c7501756d98c8808d7c9c7aa7d18f973"
-
-[[package]]
 name = "regex-syntax"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -896,7 +825,7 @@ version = "3.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e6b6ebd13bc009aef9cd476c1310d49ac354d36e240cf1bd753290f3dc7199a7"
 dependencies = [
- "bitflags 1.3.2",
+ "bitflags",
  "libc",
  "mach2",
  "windows-sys 0.52.0",
@@ -927,12 +856,6 @@ dependencies = [
  "quote",
  "syn 3.0.10",
 ]
-
-[[package]]
-name = "semver"
-version = "1.0.28"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
 name = "serde"

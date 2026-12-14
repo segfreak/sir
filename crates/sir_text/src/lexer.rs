@@ -81,7 +81,7 @@ impl<'a> Lexer<'a> {
         LexError {
             line: self.line,
             column: self.column,
-            kind
+            kind,
         }
     }
 
@@ -120,6 +120,10 @@ impl<'a> Lexer<'a> {
             "stloc" => Token::Stloc,
             "ldmem" => Token::Ldmem,
             "stmem" => Token::Stmem,
+
+            "ptradd" => Token::PtrAdd,
+            "ptrsub" => Token::PtrAdd,
+            "gep" => Token::Gep,
 
             "iadd" => Token::Iadd,
             "isub" => Token::Isub,
@@ -198,6 +202,7 @@ impl<'a> Lexer<'a> {
             "f32" => Token::F32,
             "f64" => Token::F64,
             "ptr" => Token::Ptr,
+            "void" => Token::Void,
 
             "locals" => Token::Locals,
 
@@ -293,12 +298,12 @@ impl<'a> Lexer<'a> {
             let text = &self.source[digits_start..self.pos];
 
             let value = i64::from_str_radix(text, radix)
-               .map_err(|_| self.error(LexErrorKind::IntegerOutOfRange))?;
+                .map_err(|_| self.error(LexErrorKind::IntegerOutOfRange))?;
 
             let value = if negative {
                 value
                     .checked_neg()
-.ok_or_else(|| self.error(LexErrorKind::IntegerOutOfRange))?
+                    .ok_or_else(|| self.error(LexErrorKind::IntegerOutOfRange))?
             } else {
                 value
             };
@@ -336,7 +341,7 @@ impl<'a> Lexer<'a> {
             }
 
             if exponent_start == self.pos {
-               return Err(self.error(LexErrorKind::ExpectedExponentDigits));
+                return Err(self.error(LexErrorKind::ExpectedExponentDigits));
             }
         }
 
@@ -344,7 +349,7 @@ impl<'a> Lexer<'a> {
 
         if is_float {
             text.parse::<f64>()
-               .map_err(|_| self.error(LexErrorKind::InvalidFloat))?;
+                .map_err(|_| self.error(LexErrorKind::InvalidFloat))?;
 
             Ok(Token::FloatLiteral(text.to_string()))
         } else {

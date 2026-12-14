@@ -254,6 +254,10 @@ impl Writer {
             Instruction::Cast(ty) => {
                 write!(output, "cast {}", Self::write_type(ty)).unwrap();
             }
+
+            Instruction::PtrAdd => output.push_str("ptradd"),
+            Instruction::PtrSub => output.push_str("ptrsub"),
+            Instruction::Gep(ty) => write!(output, "gep {}", ty).unwrap(),
         }
     }
 }

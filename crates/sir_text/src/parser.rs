@@ -83,8 +83,7 @@ impl Parser {
             Some(Token::F32) => Ok(Type::Float32),
             Some(Token::F64) => Ok(Type::Float64),
             Some(Token::Ptr) => Ok(Type::Pointer),
-
-            Some(Token::Ident(name)) if name == "void" => Ok(Type::Void),
+            Some(Token::Void) => Ok(Type::Void),
 
             token => Err(ParseError::new(format!("expected type, got {token:?}"))),
         }
@@ -182,7 +181,14 @@ impl Parser {
 impl Parser {
     fn parse_function_signature(
         &mut self,
-    ) -> ParseResult<(String, Vec<Type>, HashMap<String, ArgRef>, Type, bool, Linkage)> {
+    ) -> ParseResult<(
+        String,
+        Vec<Type>,
+        HashMap<String, ArgRef>,
+        Type,
+        bool,
+        Linkage,
+    )> {
         self.expect(Token::Function)?;
 
         let name = self.expect_ident()?;
@@ -234,7 +240,7 @@ impl Parser {
 
         // todo: extract linkage from function declaration
         let linkage = Linkage::default();
-        
+
         Ok((name, params, args, return_type, is_definition, linkage))
     }
 
@@ -394,6 +400,14 @@ impl Parser {
 
             Token::Roll => Instruction::Roll(self.expect_int()? as usize),
 
+            Token::PtrAdd => Instruction::PtrAdd,
+            Token::PtrSub => Instruction::PtrSub,
+            Token::Gep => {
+                let ty = self.parse_type()?;
+                Instruction::Gep(ty)
+            }
+
+
             Token::Iadd => Instruction::IAdd,
             Token::Isub => Instruction::ISub,
             Token::Imul => Instruction::IMul,
@@ -468,7 +482,8 @@ impl Parser {
         function_names: &HashMap<String, FunctionRef>,
         pending_calls: &mut Vec<(FunctionRef, usize, usize, String)>,
     ) -> ParseResult<Function> {
-        let (name, params, args, return_type, is_definition, linkage) = self.parse_function_signature()?;
+        let (name, params, args, return_type, is_definition, linkage) =
+            self.parse_function_signature()?;
 
         if !is_definition {
             return Ok(Function::new(&name, &params, return_type, linkage));
@@ -480,7 +495,7 @@ impl Parser {
             (Vec::new(), HashMap::new())
         };
 
-        let mut function = Function::new(&name, &params, return_type,linkage).with_locals(&locals);
+        let mut function = Function::new(&name, &params, return_type, linkage).with_locals(&locals);
 
         let mut ctx = FunctionParseContext {
             args,
@@ -784,9 +799,7 @@ mod tests {
 
         let function = module.get_function(0).unwrap();
 
-        assert!(
-            !function.is_definition()
-        );
+        assert!(!function.is_definition());
     }
 
     #[test]

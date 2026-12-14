@@ -1,6 +1,14 @@
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Token {
     Function,
+
+    IntLiteral(i64),
+    FloatLiteral(String),
+    Ident(String),
+
+    ArgRef(Box<Token>),
+    LocalRef(Box<Token>),
 
     I1,
     I8,
@@ -10,13 +18,7 @@ pub enum Token {
     F32,
     F64,
     Ptr,
-
-    IntLiteral(i64),
-    FloatLiteral(String),
-    Ident(String),
-
-    ArgRef(Box<Token>),
-    LocalRef(Box<Token>),
+    Void,
 
     LBrace,
     RBrace,
@@ -28,7 +30,7 @@ pub enum Token {
     Semicolon,
     Comma,
 
-    Locals,
+    Locals,    
 
     Ldarg,
     Ldc,
@@ -106,4 +108,8 @@ pub enum Token {
     Rot,
     Pick,
     Roll,
+
+    PtrAdd,
+    PtrSub,
+    Gep,
 }

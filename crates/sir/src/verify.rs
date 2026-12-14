@@ -253,6 +253,35 @@ impl<'a> FunctionVerifier<'a> {
         }
     }
 
+    fn validate_pointer_offset(
+        &self,
+        base: &Type,
+        offset: &Type,
+        inst: &Instruction,
+        label: LabelRef,
+        index: usize,
+    ) -> Result<(), Error> {
+        if !base.is_pointer() || !offset.is_integer() {
+            let expected = match inst {
+                Instruction::Gep(ty) => {
+                    format!("pointer<{}>, integer", ty)
+                }
+                _ => "pointer, integer".to_string(),
+            };
+
+            return Err(self.error(
+                label,
+                index,
+                format!(
+                    "pointer operation requires [{}], got {:?}, {:?}",
+                    expected, base, offset,
+                ),
+            ));
+        }
+
+        Ok(())
+    }
+
     fn transfer(
         &self,
         inst: &Instruction,
@@ -495,6 +524,24 @@ impl<'a> FunctionVerifier<'a> {
                 }
 
                 stack.push(left);
+
+                Ok(ControlFlow::Continue)
+            }
+
+           Instruction::PtrAdd
+            | Instruction::PtrSub
+            | Instruction::Gep(_) => {
+                let (base, offset) = self.pop_binary(stack, label, index)?;
+
+                self.validate_pointer_offset(
+                    &base,
+                    &offset,
+                    inst,
+                    label,
+                    index,
+                )?;
+
+                stack.push(base);
 
                 Ok(ControlFlow::Continue)
             }

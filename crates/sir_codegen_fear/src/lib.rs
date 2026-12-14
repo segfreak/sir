@@ -1,7 +1,9 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use fear::prelude::{
-    BlockId, CallingConvention, CastKind, FloatCmp, FuncId, Function as FearFunction, FunctionDef, FunctionSignature, IntCmp, Linkage as FearLinkage, Module as FearModule, Type as FearType, ValueId
+    BlockId, CallingConvention, CastKind, FloatCmp, FuncId, Function as FearFunction, FunctionDef,
+    FunctionSignature, IntCmp, Linkage as FearLinkage, Module as FearModule, Type as FearType,
+    ValueId,
 };
 
 use sir::*;
@@ -133,6 +135,50 @@ fn lower_function_def(
     def
 }
 
+fn emit_trap_terminator(def: &mut FunctionDef, sig: &FunctionSignature, block_id: BlockId) {
+    if sig.returns.is_void() {
+        def.make_ret(block_id, None);
+    } else {
+        let undef = def.make_undef(block_id, sig.returns);
+        def.make_ret(block_id, Some(undef));
+    }
+}
+
+fn emit_runtime_trap(def: &mut FunctionDef, sig: &FunctionSignature, block_id: BlockId) {
+    emit_trap_terminator(def, sig, block_id);
+}
+
+fn lower_assert(
+    def: &mut FunctionDef,
+    sig: &FunctionSignature,
+    block_id: BlockId,
+    condition: ValueId,
+) -> BlockId {
+    let condition_ty = def.get_type_of(condition);
+
+    assert_eq!(
+        condition_ty,
+        FearType::Int1,
+        "assert condition must be bool"
+    );
+
+    let success_block = def.create_block();
+    let failure_block = def.create_block();
+
+    def.make_jumpif(
+        block_id,
+        condition,
+        success_block,
+        vec![],
+        failure_block,
+        vec![],
+    );
+
+    emit_runtime_trap(def, sig, failure_block);
+
+    success_block
+}
+
 fn lower_block(
     module: &Module,
     function: &Function,
@@ -207,8 +253,29 @@ fn lower_block(
                 def.make_store(block_id, false, ptr, value);
             }
             Instruction::Assert => {
-                let _ = stack.pop().expect("stack underflow while asserting");
-                log::warn!("ignoring assert instruction");
+                let condition = stack
+                    .pop()
+                    .expect("stack underflow while asserting");
+
+                let success_block = lower_assert(
+                    def,
+                    &FunctionSignature { params: function.params.iter().map(|t| map_type(*t)).collect(), returns: map_type(function.return_type) },
+                    block_id,
+                    condition,
+                );
+
+                let continuation = BlockPoint::new(
+                    point.label,
+                    instruction_index + 1,
+                );
+
+                block_map.insert(continuation, success_block);
+                entry_stack.insert(continuation, stack.clone());
+
+                pending.push_back(continuation);
+
+                terminated = true;
+                break;
             }
             Instruction::Goto(target) => {
                 let target_point = BlockPoint::new(target, 0);
@@ -393,7 +460,10 @@ fn lower_block(
             | Instruction::IXor
             | Instruction::IShl
             | Instruction::IShr
-            | Instruction::ISar => {
+            | Instruction::ISar 
+            | Instruction::PtrAdd
+            | Instruction::PtrSub
+            | Instruction::Gep(_) => {
                 lower_binary_int(def, block_id, &mut stack, *instruction);
             }
             Instruction::IAbs  | Instruction::INeg | Instruction::INot /* | Instruction::ISqrt  */ => {
@@ -518,48 +588,11 @@ fn prepare_point(
     block_id
 }
 
-fn lower_constant(
-    def: &mut FunctionDef,
-    block_id: BlockId,
-    ty: Type,
-    value: Constant,
-) -> ValueId {
+fn lower_constant(def: &mut FunctionDef, block_id: BlockId, ty: Type, value: Constant) -> ValueId {
     match value {
         Constant::Int(value) => def.make_int_const(block_id, map_type(ty), value),
         Constant::Float(value) => def.make_float_const(block_id, map_type(ty), value),
     }
-}
-
-fn lower_binary_int(
-    def: &mut FunctionDef,
-    block_id: BlockId,
-    stack: &mut Vec<ValueId>,
-    instruction: Instruction,
-) {
-    let rhs = stack
-        .pop()
-        .expect("stack underflow while lowering int binary op");
-    let lhs = stack
-        .pop()
-        .expect("stack underflow while lowering int binary op");
-    let ty = def.get_type_of(lhs);
-    let value = match instruction {
-        Instruction::IAdd => def.make_int_add(block_id, ty, lhs, rhs),
-        Instruction::ISub => def.make_int_sub(block_id, ty, lhs, rhs),
-        Instruction::IMul => def.make_int_mul(block_id, ty, lhs, rhs),
-        Instruction::IDiv => def.make_int_div(block_id, true, ty, lhs, rhs),
-        Instruction::UDiv => def.make_int_div(block_id, false, ty, lhs, rhs),
-        Instruction::IRem => def.make_int_rem(block_id, true, ty, lhs, rhs),
-        Instruction::URem => def.make_int_rem(block_id, false, ty, lhs, rhs),
-        Instruction::IAnd => def.make_bitand(block_id, ty, lhs, rhs),
-        Instruction::IOr => def.make_bitor(block_id, ty, lhs, rhs),
-        Instruction::IXor => def.make_bitxor(block_id, ty, lhs, rhs),
-        Instruction::IShl => def.make_lshl(block_id, ty, lhs, rhs),
-        Instruction::IShr => def.make_lshr(block_id, ty, lhs, rhs),
-        Instruction::ISar => def.make_ashr(block_id, ty, lhs, rhs),
-        _ => unreachable!(),
-    };
-    stack.push(value);
 }
 
 fn lower_unary_int(
@@ -585,6 +618,47 @@ fn lower_unary_int(
         _ => unreachable!(),
     };
     stack.push(lowered);
+}
+
+fn lower_binary_int(
+    def: &mut FunctionDef,
+    block_id: BlockId,
+    stack: &mut Vec<ValueId>,
+    instruction: Instruction,
+) {
+    let rhs = stack
+        .pop()
+        .expect("stack underflow while lowering int binary op");
+    let lhs = stack
+        .pop()
+        .expect("stack underflow while lowering int binary op");
+
+    let lhs_ty = def.get_type_of(lhs);
+    let rhs_ty = def.get_type_of(rhs);
+
+    let value = match instruction {
+        Instruction::IAdd => def.make_int_add(block_id, lhs_ty, lhs, rhs),
+        Instruction::ISub => def.make_int_sub(block_id, lhs_ty, lhs, rhs),
+        Instruction::IMul => def.make_int_mul(block_id, lhs_ty, lhs, rhs),
+        Instruction::IDiv => def.make_int_div(block_id, true, lhs_ty, lhs, rhs),
+        Instruction::UDiv => def.make_int_div(block_id, false, lhs_ty, lhs, rhs),
+        Instruction::IRem => def.make_int_rem(block_id, true, lhs_ty, lhs, rhs),
+        Instruction::URem => def.make_int_rem(block_id, false, lhs_ty, lhs, rhs),
+        Instruction::IAnd => def.make_bitand(block_id, lhs_ty, lhs, rhs),
+        Instruction::IOr => def.make_bitor(block_id, lhs_ty, lhs, rhs),
+        Instruction::IXor => def.make_bitxor(block_id, lhs_ty, lhs, rhs),
+        Instruction::IShl => def.make_lshl(block_id, lhs_ty, lhs, rhs),
+        Instruction::IShr => def.make_lshr(block_id, lhs_ty, lhs, rhs),
+        Instruction::ISar => def.make_ashr(block_id, lhs_ty, lhs, rhs),
+        Instruction::PtrAdd => def.make_ptr_offset(block_id, lhs, rhs),
+        Instruction::PtrSub => {
+            let negate = def.make_int_neg(block_id, rhs_ty, rhs);
+            def.make_ptr_offset(block_id, lhs, negate)
+        }
+        Instruction::Gep(ty) => def.make_element_ptr(block_id, map_type(ty), lhs, rhs),
+        _ => unreachable!(),
+    };
+    stack.push(value);
 }
 
 fn lower_binary_float(

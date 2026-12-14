@@ -1,4 +1,4 @@
-use std::{collections::HashMap, hash::Hash};
+use std::{collections::HashMap, fmt::write, hash::Hash};
 
 use crate::traits::ToStaticStr;
 
@@ -109,7 +109,7 @@ impl Type {
     }
 
     pub const fn bits(self) -> usize {
-        // todo pointer size should be target dependent, but for now we can use the host pointer size
+        // todo: pointer size should be target dependent, but for now we can use the host pointer size
         use std::mem::size_of;
         match self {
             Self::Void => 0,
@@ -326,18 +326,22 @@ pub enum Instruction {
     IShl,
     IShr,
     ISar,
+
+    PtrAdd,
+    PtrSub,
+    Gep(Type),
 }
 
 impl std::fmt::Display for Instruction {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Instruction::LoadConstant(constant, ty) => {
-                write!(f, "ldc.{} {}", ty, constant)
+                write!(f, "ldc {} {}", ty, constant)
             }
             Instruction::LoadArg(local) => write!(f, "ldarg  {local}"),
             Instruction::LoadLocal(local) => write!(f, "ldloc %{local}"),
             Instruction::StoreLocal(local) => write!(f, "stloc %{local}"),
-            Instruction::LoadMemory(ty) =>  write!(f, "ldmem {}", ty),
+            Instruction::LoadMemory(ty) => write!(f, "ldmem {}", ty),
             Instruction::StoreMemory(ty) => write!(f, "stmem {}", ty),
             Instruction::Assert => write!(f, "assert"),
             Instruction::Goto(label) => write!(f, "br      .L{label}"),
@@ -386,6 +390,9 @@ impl std::fmt::Display for Instruction {
                 write!(f, "f{}", predicate)
             }
             Instruction::Cast(ty) => write!(f, "cast.{}", ty),
+            Instruction::PtrAdd => write!(f, "ptradd"),
+            Instruction::PtrSub => write!(f, "ptrsub"),
+            Instruction::Gep(ty) => write!(f, "gep {}", ty),
         }
     }
 }
@@ -641,12 +648,22 @@ impl std::fmt::Display for Module {
 }
 
 #[derive(
-    Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default, serde::Serialize, serde::Deserialize,
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Hash,
+    PartialOrd,
+    Ord,
+    Default,
+    serde::Serialize,
+    serde::Deserialize,
 )]
 pub enum Linkage {
-    Private, 
+    Private,
     #[default]
-    Public, 
+    Public,
     Weak,
 }
 

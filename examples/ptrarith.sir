@@ -1,0 +1,35 @@
+
+function __put_i64(v: i64): void;
+
+function malloc(sz: i64): ptr;
+function free(p: ptr): void;
+function puts(p: ptr): void;
+
+function foo(): void {
+    locals [p: ptr]
+b0: ldc i64 2048
+    call    malloc
+    dup
+    stloc   %p
+    dup
+    cast i64
+    call __put_i64
+    ldc i32 1
+    gep i64
+    cast i64
+    call __put_i64
+    ldloc %p
+    call free
+    ret
+}
+
+function main(argc: i32, argv: ptr): i32 {
+b0: ldarg #argv
+    ldc i8 0
+    gep ptr
+    ldmem ptr
+    call puts
+    call foo
+    ldc i32 0
+    ret
+}

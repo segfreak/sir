@@ -442,7 +442,43 @@ Integer comparison instructions produce boolean results.
 | `fugt` | Unordered greater than |
 | `fuge` | Unordered greater than or equal |
 
-### 9.7. Type conversion
+### 9.7. Pointer arithmetic
+
+StackIR supports pointer arithmetic through integer addition and subtraction instructions.
+
+The following operand combinations are valid:
+
+| Instruction | Operand types | Result type |
+|---|---|---|
+| `ptradd` | `[ptr, int]` | `ptr` |
+| `ptrsub` | `[ptr, int]` | `ptr` |
+
+Where:
+- `ptr` represents an opaque pointer type.
+- `int` represents any supported integer type (`i1`, `i8`, `i16`, `i32`, or `i64`).
+- The resulting pointer retains the type of the original pointer operand.
+
+The following operations are invalid:
+
+- `[int, ptr] ptradd`
+- `[ptr, ptr] ptradd`
+- `[int, ptr] ptrsub`
+- `[ptr, ptr] ptrsub`
+- `[float, ptr] ptradd`
+- `[ptr, float] ptradd`
+
+Example:
+
+```sir
+function offset(ptr: ptr, index: i64): ptr {
+entry:
+    ldarg  #ptr
+    ldarg  #index
+    ptradd
+    ret
+}
+
+### 9.8. Type conversion
 
 ```sir
 cast <type>
@@ -458,7 +494,7 @@ cast f64
 ret
 ```
 
-### 9.8. Assertions
+### 9.9. Assertions
 
 ```sir
 assert
@@ -466,7 +502,7 @@ assert
 
 Checks the condition represented by the top stack value.
 
-### 9.9. Control flow
+### 9.10. Control flow
 
 | Instruction | Description |
 |---|---|
@@ -492,7 +528,7 @@ Function calls are resolved by function name.
 
 Forward function references and recursive calls are supported.
 
-### 9.10. Stack manipulation
+### 9.11. Stack manipulation
 
 | Instruction | Description |
 |---|---|
