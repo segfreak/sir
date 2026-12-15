@@ -43,11 +43,9 @@ Supported whitespace characters include spaces, tabs, carriage returns, and newl
 
 ### 2.2. Comments
 
-StackIR supports two single-line comment styles:
+StackIR supports single-line comment styles:
 
 ```sir
-;; This is a comment.
-
 // This is also a comment.
 ```
 
