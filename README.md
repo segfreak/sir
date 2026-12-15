@@ -86,6 +86,7 @@ StackIR supports the following primitive types:
 | Type | Description |
 |---|---|
 | `void` | No return value |
+| `ptr` | Opaque pointer `
 | `i1` | 1-bit integer / boolean |
 | `i8` | 8-bit integer |
 | `i16` | 16-bit integer |
