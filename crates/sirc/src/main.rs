@@ -1,6 +1,6 @@
 use std::{fs::File, io::BufWriter, path::PathBuf, str::FromStr};
 
-use clap::Parser;
+use clap::*;
 use fear::prelude::OptLevel;
 use fear_compiler_api::aot;
 use sir_text::{lexer, parser};
@@ -18,8 +18,8 @@ struct Cli {
     #[arg(long = "opt", value_enum)]
     opt_level: Option<OptLevel>,
 
-    #[arg(long = "emit-fear", help = "Emit fear binary module")]
-    emit_fear: bool,
+    #[command(flatten)]
+    pub emit: EmitFlags,
 
     #[arg(
         short = 't',
@@ -35,14 +35,26 @@ struct Cli {
     pic: bool,
 }
 
+#[derive(Debug, Args)]
+#[group(multiple = false)]
+pub struct EmitFlags {
+    #[arg(short = 'F', long = "emit-fear", help = "Emit fear binary module")]
+    pub fear: bool,
+
+    #[arg(short = 'S', long = "emit-asm", help = "Emit assembly")]
+    pub asm: bool,
+}
+
 fn main() -> anyhow::Result<()> {
     let _ = pretty_env_logger::try_init();
 
     let cli = Cli::parse();
 
-    let ext = match cli.emit_fear {
-        true => "bin",
-        false => "o",
+    let ext = match (cli.emit.fear, cli.emit.asm) {
+        (true, false) => "bin",
+        (false, true) => "s",
+        (false, false) => "o",
+        (true, true) => unreachable!(),
     };
 
     let output = cli
@@ -79,7 +91,7 @@ fn main() -> anyhow::Result<()> {
     let file = File::create(&output)?;
     let writer = BufWriter::new(file);
 
-    if cli.emit_fear {
+    if cli.emit.fear {
         fear_binary::write(&fear_module, writer).expect("failed to write binary module");
         return Ok(());
     }
@@ -87,7 +99,11 @@ fn main() -> anyhow::Result<()> {
     aot::compile_module(
         &fear_module,
         &aot::CompilerConfig::setup(
-            aot::OutputType::Object,
+            if cli.emit.asm {
+                aot::OutputType::Assembly
+            } else {
+                aot::OutputType::Object
+            },
             target_triple,
             opt_level,
             cli.pic,

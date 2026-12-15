@@ -1,0 +1,93 @@
+function _put_char(value: i8): void;
+function _put_str(buf: ptr, len: i64): void;
+function _put_cstr(buf: ptr): void;
+function _put_i8(value: i8, fmt: i8): void;
+function _put_i16(value: i16, fmt: i8): void;
+function _put_i32(value: i32, fmt: i8): void;
+function _put_i64(value: i64, fmt: i8): void;
+function _put_ptr(value: ptr): void;
+
+function main(): void {
+b0:
+    // 'A' = 65, '\n' = 10
+    ldc i8 65
+    call _put_char
+    ldc i8 10
+    call _put_char
+
+    // Binary = 0, Decimal = 1, Oct = 2, Hex = 3
+    ldc i8 42
+    ldc i8 0
+    call _put_i8
+    ldc i8 32
+    call _put_char
+
+    ldc i8 42
+    ldc i8 1
+    call _put_i8
+    ldc i8 32
+    call _put_char
+
+    ldc i8 42
+    ldc i8 2
+    call _put_i8
+    ldc i8 32
+    call _put_char
+
+    ldc i8 42
+    ldc i8 3
+    call _put_i8
+    ldc i8 10
+    call _put_char
+
+    // 4. Тест _put_i16
+    ldc i16 1024
+    ldc i8 0
+    call _put_i16
+    ldc i8 32
+    call _put_char
+
+    ldc i16 1024
+    ldc i8 1
+    call _put_i16
+    ldc i8 32
+    call _put_char
+
+    ldc i16 1024
+    ldc i8 2
+    call _put_i16
+    ldc i8 32
+    call _put_char
+
+    ldc i16 1024
+    ldc i8 3
+    call _put_i16
+    ldc i8 10
+    call _put_char
+
+    ldc i32 -123456
+    ldc i8 1
+    call _put_i32
+    ldc i8 32
+    call _put_char
+
+    ldc i32 255
+    ldc i8 3
+    call _put_i32
+    ldc i8 10
+    call _put_char
+
+    ldc i64 9876543210
+    ldc i8 1
+    call _put_i64
+    ldc i8 32
+    call _put_char
+
+    ldc i64 9876543210
+    ldc i8 3
+    call _put_i64
+    ldc i8 10
+    call _put_char
+
+    ret
+}

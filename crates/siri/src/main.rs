@@ -2,7 +2,7 @@ use std::{ffi::CString, fs::File, io::BufWriter, path::PathBuf, str::FromStr};
 
 use clap::Parser;
 use fear::prelude::OptLevel;
-use fear_compiler_api::{Backend, aot, jit};
+use fear_compiler_api::{Backend, jit};
 use sir_text::{lexer, parser};
 use target_lexicon::Triple;
 
@@ -28,6 +28,9 @@ struct Cli {
         num_args = 1..
     )]
     libs: Vec<PathBuf>,
+
+    #[arg(long, help = "Prefer LLVM codegen if enabled")]
+    prefer_llvm: bool,
 }
 
 fn main() -> anyhow::Result<()> {

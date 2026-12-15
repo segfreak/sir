@@ -431,7 +431,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 [[package]]
 name = "fear"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#f8e8c7520a0f91c75493de0530c5667f88152fc3"
 dependencies = [
  "fear_types",
  "log",
@@ -443,7 +443,7 @@ dependencies = [
 [[package]]
 name = "fear_binary"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#f8e8c7520a0f91c75493de0530c5667f88152fc3"
 dependencies = [
  "bincode",
  "serde",
@@ -453,7 +453,7 @@ dependencies = [
 [[package]]
 name = "fear_codegen_cranelift"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#f8e8c7520a0f91c75493de0530c5667f88152fc3"
 dependencies = [
  "bimap",
  "cranelift",
@@ -470,7 +470,7 @@ dependencies = [
 [[package]]
 name = "fear_compiler_api"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#f8e8c7520a0f91c75493de0530c5667f88152fc3"
 dependencies = [
  "clap",
  "enum-display",
@@ -489,7 +489,7 @@ dependencies = [
 [[package]]
 name = "fear_link"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#f8e8c7520a0f91c75493de0530c5667f88152fc3"
 dependencies = [
  "fear",
  "log",
@@ -499,7 +499,7 @@ dependencies = [
 [[package]]
 name = "fear_types"
 version = "0.0.0"
-source = "git+https://github.com/segfreak/fear.git?branch=ng#75e7ebcab37f59817c679ad487d40e8c01061728"
+source = "git+https://github.com/segfreak/fear.git?branch=ng#f8e8c7520a0f91c75493de0530c5667f88152fc3"
 dependencies = [
  "clap",
  "enum-display",
